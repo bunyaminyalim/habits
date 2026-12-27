@@ -1,4 +1,4 @@
-﻿namespace HABİTS
+﻿namespace Habits.Forms
 {
     partial class MainForms
     {
@@ -205,7 +205,7 @@
             // menuStrip1
             // 
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { menuLeaderboard, menuLogout, menuHabits, menuTasks });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { menuHabits, menuTasks, menuLeaderboard, menuLogout });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(659, 28);
@@ -246,9 +246,9 @@
             pnlHabits.Controls.Add(groupBox3);
             pnlHabits.Controls.Add(groupBox2);
             pnlHabits.Dock = DockStyle.Fill;
-            pnlHabits.Location = new Point(0, 0);
+            pnlHabits.Location = new Point(0, 28);
             pnlHabits.Name = "pnlHabits";
-            pnlHabits.Size = new Size(659, 347);
+            pnlHabits.Size = new Size(659, 319);
             pnlHabits.TabIndex = 10;
             // 
             // pnlLeaderboard
@@ -388,10 +388,10 @@
             AutoScaleDimensions = new SizeF(8F, 24F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(659, 347);
-            Controls.Add(pnlTasks);
-            Controls.Add(pnlLeaderboard);
-            Controls.Add(menuStrip1);
             Controls.Add(pnlHabits);
+            Controls.Add(pnlLeaderboard);
+            Controls.Add(pnlTasks);
+            Controls.Add(menuStrip1);
             Font = new Font("Sitka Banner", 10.1999989F, FontStyle.Regular, GraphicsUnit.Point, 0);
             Name = "MainForms";
             Text = "Form1";

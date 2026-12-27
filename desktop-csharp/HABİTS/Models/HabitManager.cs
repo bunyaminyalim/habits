@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Habits.Models
 {
-    internal class HabitManager
+    public class HabitManager
     {
         private List<Habit> habits = new List<Habit>();
 

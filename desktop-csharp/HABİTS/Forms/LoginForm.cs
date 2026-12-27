@@ -1,4 +1,5 @@
-﻿using Habits.Models;
+﻿using Habits.Data;
+using Habits.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -6,18 +7,28 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using Habits.Data;
+using Habits.Forms;
+using Habits.Interfaces;
+using Habits.Models;
 
 namespace Habits.Forms
 {
     public partial class LoginForm : Form
     {
-        private UserRepository userRepository;
+        private IUserRepository userRepository = null!;
         public User? LoggedInUser { get; private set; }
+
+        // Visual Studio Designer'ı içindir, kod bunu kullanmaz
         public LoginForm()
         {
             InitializeComponent();
-            userRepository = new UserRepository(new DatabaseManager());
             lblError.Text = "";
+        }
+
+        public LoginForm(IUserRepository userRepository) : this()
+        {
+            this.userRepository = userRepository;
         }
 
         private void LoginForm_Load(object sender, EventArgs e)
@@ -49,7 +60,7 @@ namespace Habits.Forms
 
         private void btnGoToRegister_Click(object sender, EventArgs e)
         {
-            using (var registerForm = new RegisterForm())
+            using (var registerForm = new RegisterForm(userRepository))
             {
                 registerForm.ShowDialog();
             }

@@ -1,22 +1,22 @@
-﻿using Habits.Models;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
+﻿using Habits.Interfaces;
+using Habits.Models;
 
 namespace Habits.Forms
 {
     public partial class RegisterForm : Form
     {
-        private UserRepository userRepository = new UserRepository(new DatabaseManager());
+        private IUserRepository userRepository = null!;
+
+        // Sadece Visual Studio Designer'ı içindir, kod bunu kullanmaz
         public RegisterForm()
         {
             InitializeComponent();
-            UserRepository userRepository = new UserRepository(new DatabaseManager());
             lblMessage.Text = "";
+        }
+
+        public RegisterForm(IUserRepository userRepository) : this()
+        {
+            this.userRepository = userRepository;
         }
 
         private void RegisterForm_Load(object sender, EventArgs e)
@@ -44,15 +44,15 @@ namespace Habits.Forms
                 return;
             }
 
-            string role = userRepository.GetUserCount() == 0 ? "Admin" : "User"; // İlk kullanıcı admin olur
+            User? created = userRepository.Register(username, password);
 
-            if (!userRepository.Register(username, password, role))
+            if (created == null)
             {
                 lblMessage.Text = "Kullanıcı adı zaten var.";
                 return;
             }
 
-            MessageBox.Show($"Kayıt başarılı! Rolün: {role}");
+            MessageBox.Show($"Kayıt başarılı! Rolün: {created.Role}");
             DialogResult = DialogResult.OK;
         }
 
@@ -60,6 +60,5 @@ namespace Habits.Forms
         {
             Close();
         }
-
     }
 }

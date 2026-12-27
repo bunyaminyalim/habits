@@ -1,68 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Habits.Interfaces;
+using System;
 
 namespace Habits.Models
 {
-    public class TodoItem
+    public class TodoItem : Activity, IPenalizable
     {
-        public int Id { get; set; }
-        public string Title { get; set; }
-        public DateTime DueDate { get; set; }
-        public int RewardPoints { get; set; }
-        public bool IsCompleted { get; set; }
-        public DateTime? CompletedAt { get; set; }
+        public int Id { get; internal set; }
+        public DateTime DueDate { get; private set; }
+        public bool IsCompleted { get; private set; }
+        public DateTime? CompletedAt { get; private set; }
 
-        public TodoItem(string title, DateTime dueDate, int rewardPoints)
+        public TodoItem(string title, DateTime dueDate, int rewardPoints) : base(title, rewardPoints)
         {
-            Title = title;
             DueDate = dueDate;
-            RewardPoints = rewardPoints;
             IsCompleted = false;
             CompletedAt = null;
         }
-        public bool IsOverdue => !IsCompleted && DateTime.Now > DueDate;
 
-        public int Complete()
-        {
-            if (IsCompleted) return 0;
-
-            IsCompleted = true;
-            CompletedAt = DateTime.Now;
-
-            return CompletedAt <= DueDate ? RewardPoints : 0;
-        }
-
-        public int GetPenalty()
-        {
-            if (IsOverdue)
-            {
-                return RewardPoints;
-            }
-
-            return 0;
-        }
-
-        public bool CanBeDeleted
-        {
-            get
-            {
-                if (IsOverdue)
-                {
-                    return false;
-                }
-
-                return true;
-            }
-        }
-
-        public override string ToString()
-        {
-            string prefix = IsCompleted ? "✅ " : IsOverdue ? "⚠ " : "";
-            return $"{prefix}{Title} (son: {DueDate:dd.MM.yyyy HH:mm}) - {RewardPoints} puan";
-        }
-
-        /*public bool IsOverdue
+        public bool IsOverdue
         {
             get
             {
@@ -74,8 +29,8 @@ namespace Habits.Models
                 return DateTime.Now > DueDate;
             }
         }
-        
-        public int Complete()
+
+        public override int Complete()
         {
             if (IsCompleted)
             {
@@ -93,6 +48,36 @@ namespace Habits.Models
             return 0;
         }
 
+        public int GetPenalty()
+        {
+            if (IsOverdue)
+            {
+                return RewardPoints;
+            }
+
+            return 0;
+        }
+
+        public override bool CanBeDeleted
+        {
+            get
+            {
+                if (IsOverdue)
+                {
+                    return false;
+                }
+
+                return true;
+            }
+        }
+
+        // Veritabanından okunan durumu geri yükler, sadece bu proje içinden çağrılabilir
+        internal void RestoreState(bool isCompleted, DateTime? completedAt)
+        {
+            IsCompleted = isCompleted;
+            CompletedAt = completedAt;
+        }
+
         public override string ToString()
         {
             string prefix = "";
@@ -107,6 +92,6 @@ namespace Habits.Models
             }
 
             return $"{prefix}{Title} (son: {DueDate:dd.MM.yyyy HH:mm}) - {RewardPoints} puan";
-        }*/
+        }
     }
 }

@@ -1,18 +1,32 @@
-﻿namespace Habits.Models
+﻿using System;
+
+namespace Habits.Models
 {
-    public class Habit
+    public class Habit : Activity
     {
-        public string Name { get; set; }
-        public Category Category { get; set; }
-        public int Points { get; set; }
-        public int PointValue { get; set; } // Her habit için bir puan değeri ekledik
-        public int Goal { get; set; } // Her habit için bir hedef puan ekledik
-        public int DefinitionId { get; set; } // HabitDefinition ile ilişkilendirmek için bir ID ekledik
-        public Habit(string name, Category category, int pointValue, int goal)
+        public Category Category { get; private set; }
+        public int Goal { get; private set; }
+        public int Points { get; private set; }
+        public int DefinitionId { get; internal set; }
+
+        public string Name
         {
-            Name = name;
+            get { return Title; }
+        }
+
+        public int PointValue
+        {
+            get { return RewardPoints; }
+        }
+
+        public Habit(string name, Category category, int pointValue, int goal) : base(name, pointValue)
+        {
+            if (goal <= 0)
+            {
+                throw new ArgumentException("Hedef 0'dan büyük olmalı.");
+            }
+
             Category = category;
-            PointValue = pointValue;
             Goal = goal;
             Points = 0;
         }
@@ -22,15 +36,32 @@
             Points += PointValue;
         }
 
-        public override string ToString()
-        {
-            string status = Points >= Goal ? " ✅ Tamamlandı!" : "";
-            return $"{Name} ({Category}) - {Points}/{Goal} puan{status}";
-        }
-
         public void SubtractPoint()
         {
             Points = Math.Max(0, Points - PointValue);
+        }
+
+        public override int Complete()
+        {
+            AddPoint();
+            return PointValue;
+        }
+
+        // Veritabanından okunan puanı geri yükler, sadece bu proje içinden çağrılabilir
+        internal void RestorePoints(int points)
+        {
+            Points = points;
+        }
+
+        public override string ToString()
+        {
+            string status = "";
+            if (Points >= Goal)
+            {
+                status = " ✅ Tamamlandı!";
+            }
+
+            return $"{Name} ({Category}) - {Points}/{Goal} puan{status}";
         }
     }
 }
